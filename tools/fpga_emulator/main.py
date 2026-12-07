@@ -39,10 +39,10 @@ def write_json(result, path):
 
 def run_file(args):
     with open(args.request, encoding="utf-8") as handle:
-        request = json.load(handle)
+        payload = handle.read()
 
     backend = Backend()
-    result = backend.run_request(request)
+    result = backend.run_json_request(payload)
 
     if args.frames:
         save_frames(result, args.frames)

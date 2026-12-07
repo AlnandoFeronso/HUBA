@@ -1,8 +1,13 @@
 # Backend for the emulated FPGA.
 
+import json
+
 import numpy as np
 
-from pbit_simulator import PBitSimulator, UPDATE_MODES # todo think of some real upload protocol; usb or something
+if __package__:
+    from .pbit_simulator import PBitSimulator, UPDATE_MODES
+else:
+    from pbit_simulator import PBitSimulator, UPDATE_MODES
 
 MAX_EXACT_INT = 2 ** 53
 
@@ -144,6 +149,17 @@ class Backend:
         # =====================================================================================
 
         return self.summary(data, temperature, steps, seed, update, layout)
+
+    def run_json_request(self, payload):
+        try:
+            request = json.loads(payload)
+        except json.JSONDecodeError as exc:
+            raise ValidationError(
+                "invalid_json",
+                "request",
+                f"invalid JSON request at line {exc.lineno}, column {exc.colno}. {exc.msg}",
+            ) from exc
+        return self.run_request(request)
 
     def run_request(self, request):
         # Program the device and run it from one request dict (e.g. parsed JSON).

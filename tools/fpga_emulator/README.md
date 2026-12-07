@@ -2,13 +2,13 @@
 
 ---
 
-# Document title
+# FPGA emulator
 
-> One sentence: what this document is and who it is for.
+> Run the Python FPGA emulator with Max-Cut or a JSON request file.
 
-| Field  | Value                         |
-|--------|-------------------------------|
-| Status | Draft                         |
+| Field  | Value              |
+|--------|--------------------|
+| Status | Draft              |
 | Date   | YYYY-MM-DD                    |
 | Author | Your name                     |
 
@@ -18,16 +18,20 @@ Why this document exists and what question it answers.
 
 ## Details
 
+### Request format
+
+Send a JSON object with a `weights` array of rows. The matrix must be nonempty, square, and symmetric, with a zero diagonal and finite numeric weights. The backend rejects integer weights with an absolute value greater than `2^53`.
+
+### Usage
+
+
 ```bash
-python tools/fpga_emulator/main.py run tools/fpga_emulator/example_request.json --result result.json --frames run.npy
-python -m tools.viz .\tools\fpga_emulator\maxcut.npy
+python -m tools.fpga_emulator.run_maxcut
+python tools/fpga_emulator/main.py run tools/fpga_emulator/example_request.json
 ```
 
-The main content. Add sections and subsections as needed.
+The file command prints a validation error to standard error and exits with status `2` for an invalid request.
 
-### Subsection
-
-Text.
 
 ## References
 

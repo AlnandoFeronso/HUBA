@@ -4,7 +4,7 @@
 
 <p>&nbsp;</p>
 <h1 align="center">HUBA is FPGA-based probabilistic computer</h1>
-<p align="center"><em>more details soon...</em></p>
+<p align="center"><em>Documentation: <a href="docs/README.md">docs/README.md</a></em></p>
 <p>&nbsp;</p>
 
 ![PIWO](run.gif)

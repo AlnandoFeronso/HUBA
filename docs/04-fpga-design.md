@@ -9,7 +9,7 @@
 | Field  | Value               |
 | ------ | ------------------- |
 | Status | Draft               |
-| Date   | 2026-12-06          |
+| Date   | 2026-12-10          |
 | Author | Wiktor Ludwichowski |
 
 ## Purpose
@@ -107,7 +107,7 @@ N = 500 at degree 8 fills about 24 % of each edge bank. One annealing step costs
 | # | Build | Done when |
 | - | ----- | --------- |
 | 1 | UART RX and TX | the board echoes bytes |
-| 2 | frames, `cmd_exec`, `regfile` with `ID` and `SCRATCH` | Python reads `0x48554241` |
+| 2 | frames, `cmd_exec`, `regfile` with `ID` and `SCRATCH` | the PC reads `0x48554241` |
 | 3 | all registers and memories | memory read-back matches the emulator |
 | 4 | `xorshift32` | golden vector passes in cocotb |
 | 5 | engine with one unit (`K = 1`) | AND-gate vector matches bit for bit |

@@ -4,24 +4,25 @@
 
 # Python API
 
-> The modules of `tools/hw` and their main functions. For whoever writes or uses the Python side.
+> The modules of `tools/hw`: the emulator. For whoever writes or uses the emulator.
 
 | Field  | Value               |
 | ------ | ------------------- |
 | Status | Draft               |
-| Date   | 2026-12-06          |
+| Date   | 2026-12-10          |
 | Author | Wiktor Ludwichowski |
 
 ## Purpose
 
-Lists what each module of `tools/hw` provides. Behaviour is defined by [Hardware contract](03-hardware-contract.md). Each heading gives the module's status; planned modules describe the intended API.
+In HUBA, Python is only the **emulator**: a copy of the FPGA, exact to the bit, used to test the RTL and the backend without a board. This document lists what each module of `tools/hw` provides. Behaviour is defined by [Hardware contract](03-hardware-contract.md). Each heading gives the module's status; planned modules describe the intended API.
 
 ## Modules
 
+Figure 1 shows how the modules depend on each other.
+
 ```text
-contract ─┬─► arith ──┬─► package ──┐
-          └─► frames ─┤             ├─► driver
-                      └─► emulator ─┴─► transport
+contract ─┬─► arith ──┐
+          └─► frames ─┴─► emulator
 ```
 
 *Figure 1. Dependencies. Write them in this order.*
@@ -36,6 +37,8 @@ contract ─┬─► arith ──┬─► package ──┐
 | `reset_seed(u)`, `state_words(n)` | reset generator state; words for `n` spins |
 | `is_register(addr)`, `is_read_only(addr)` | address checks |
 
+*Table 1. `contract.py`.*
+
 ### `arith.py`: shared arithmetic (done)
 
 | Function | Returns |
@@ -49,7 +52,9 @@ contract ─┬─► arith ──┬─► package ──┐
 | `pack_spins(state)`, `unpack_spins(words, n)` | ±1 vector ↔ words |
 | `to_signed(v, bits)`, `to_unsigned(v, bits)` | sign conversion |
 
-### `frames.py`: UART frames (in progress)
+*Table 2. `arith.py`.*
+
+### `frames.py`: frames (in progress)
 
 | Function | Returns |
 | -------- | ------- |
@@ -59,70 +64,34 @@ contract ─┬─► arith ──┬─► package ──┐
 | `response_length(header)` | full length from the first 4 bytes |
 | `decode_request(frame)`, `decode_response(frame)` | `Request` / `Response`; `FrameError` on bad frames |
 
-### `package.py`: the problem (planned)
-
-| Name | Returns |
-| ---- | ------- |
-| `ProblemPackage.from_dense(J, h=None, colors=None)` | package from a matrix; colours greedily if none given |
-| `.validate(caps=None)` | nothing; `PackageError` names the broken rule |
-| `.energy(state)`, `.field(state, i)`, `.i_max()`, `.objective(E)` | energy, local field, largest `|I|`, answer in problem units |
-| `.to_bytes()`, `ProblemPackage.from_bytes(data)` | file format |
-| `greedy_coloring(n, offsets, neighbors)` | colour of each p-bit |
-| `build_image(pkg, caps)` | list of `K` banks |
-| `bank_words(bank)` | 32-bit words per region |
-
-### `transport.py`: moving bytes (planned)
-
-| Class | Behaviour |
-| ----- | --------- |
-| `Transport` | protocol: `send(data)`, `recv(n)` returns up to `n` bytes, fewer on timeout |
-| `SerialTransport(port, baudrate=115200, timeout=0.1)` | the board, through pyserial |
-| `LoopbackTransport(device, corrupt=None)` | the emulator in memory; `corrupt` damages bytes for tests |
+*Table 3. `frames.py`. The emulator uses the request side; tests use both.*
 
 ### `emulator.py`: the FPGA in Python (planned)
 
 | Method | Behaviour |
 | ------ | --------- |
 | `Emulator(caps=Caps())` | device after power-up |
-| `feed(data, now=0.0)` | bytes from the PC; responses go to the output buffer |
+| `feed(data, now=0.0)` | bytes from the PC, `now` in seconds for the 20 ms gap rule; responses go to the output buffer |
 | `read_tx(n)` | take up to `n` bytes of responses |
 | `reg_read(addr)`, `reg_write(addr, value)` | direct register access for tests |
 
+*Table 4. `Emulator`.*
+
 Inside it mirrors the RTL: frame parser, register file, memory, engine. The engine is the pseudocode of the contract, line by line.
-
-### `driver.py`: what the frontend calls (planned)
-
-| Method | Behaviour |
-| ------ | --------- |
-| `Driver(transport, retries=3)` | |
-| `write_reg`, `read_reg`, `write_regs`, `read_regs` | registers, with retries |
-| `write_mem(mem_addr, words)`, `read_mem(mem_addr, n)` | memory through `W_ADDR`/`W_DATA` |
-| `caps()` | checks `ID` and version, returns `Caps` |
-| `load_problem(pkg, state=None)` | banks, start state, its energy, `CLEAR_BEST` |
-| `set_seeds(seeds)` | seeds all units; returns the seeds used |
-| `load_lut(beta, shift=None)` | sends the table; returns the shift used |
-| `run(sweeps)` | `START`, then waits for `DONE` |
-| `anneal(betas, sweeps_per_step)` | `load_lut` + `run` for each `β`, then `read_result` |
-| `read_result()` | `Result`: best energy, best state, best sweep, counters |
-
-Errors: `LinkError` (no valid response after retries), `DeviceError` (error response or `STATUS.ERR`).
 
 ## Example
 
-```python
-from tools.maxcut.maxcut import maxcut_to_ising
-from tools.hw.package import ProblemPackage
-from tools.hw.driver import Driver
-from tools.hw.transport import LoopbackTransport
-from tools.hw.emulator import Emulator
+Read `ID` from an emulator in memory. The bytes are the golden vector of document 3 §10.
 
-J, s0 = maxcut_to_ising(4, [(0, 1), (1, 2), (2, 3), (3, 0)], seed=1)
-pkg = ProblemPackage.from_dense(J)
-dev = Driver(LoopbackTransport(Emulator()))    # or SerialTransport("/dev/ttyUSB0")
-dev.load_problem(pkg, state=s0)
-dev.set_seeds(1)
-result = dev.anneal([0.2, 0.5, 1.0, 2.0], sweeps_per_step=100)
-print(pkg.objective(result.best_energy), result.best_state)
+```python
+from tools.hw.contract import Reg
+from tools.hw.emulator import Emulator
+from tools.hw.frames import decode_response, encode_request
+
+dev = Emulator()
+dev.feed(encode_request(seq=0, cmd=0, addr=Reg.ID, length=1))  # A5 00 00 00 01 E1 94
+frame = dev.read_tx(64)                                         # 5A 00 00 01 41 42 55 48 FC 08
+print(hex(decode_response(frame).words[0]))                     # 0x48554241
 ```
 
 ---

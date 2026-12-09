@@ -4,12 +4,12 @@
 
 # Hardware contract v0
 
-> The exact rules shared by the Python side (frontend, emulator) and the FPGA. Both implement this document; they must agree bit for bit.
+> The exact rules shared by the C backend, the FPGA and its Python emulator. All three implement this document; they must agree bit for bit.
 
 | Field  | Value               |
 | ------ | ------------------- |
 | Status | Draft               |
-| Date   | 2026-12-06          |
+| Date   | 2026-12-10          |
 | Author | Wiktor Ludwichowski |
 
 ## Purpose
@@ -18,7 +18,7 @@ Fixes everything that crosses the boundary between the PC and the FPGA. Symbols 
 
 ## 1. Limits
 
-The FPGA reports these in registers `CAPS0..2`. Python reads them, never hard-codes them.
+The FPGA reports these in registers `CAPS0..2`. The backend reads them, never hard-codes them.
 
 | Name | v0 | Meaning |
 | ---- | -- | ------- |
@@ -36,7 +36,7 @@ Conventions: little-endian everywhere, signed values in two's complement. A spin
 
 ## 2. Problem package
 
-The problem as the frontend builds it. Only existing edges are stored, in **CSR** form (all neighbour lists one after another). Each edge is stored twice, once per direction.
+The problem as the backend builds it. Only existing edges are stored, in **CSR** form (all neighbour lists one after another). Each edge is stored twice, once per direction.
 
 | Field | Type | Meaning |
 | ----- | ---- | ------- |
@@ -51,13 +51,13 @@ The problem as the frontend builds it. Only existing edges are stored, in **CSR*
 
 *Table 2. Package fields.*
 
-**Valid only if:** weights are in −127 … 127 and never 0; neighbours of each p-bit are strictly ascending; no self-loops; `J` is symmetric; degree ≤ `MAX_DEG`; no edge joins two p-bits of the same colour. Python checks this; the FPGA assumes it.
+**Valid only if:** weights are in −127 … 127 and never 0; neighbours of each p-bit are strictly ascending; no self-loops; `J` is symmetric; degree ≤ `MAX_DEG`; no edge joins two p-bits of the same colour. The backend checks this; the FPGA assumes it.
 
 **File format:** 32-byte header (`"HUBP"`, u16 version 0, u16 flags 0, u16 n, u16 num_colors, u32 nnz, f64 scale, f64 offset), then the arrays in table order, each padded to 4 bytes, then a CRC-32 (`zlib.crc32`) of all previous bytes.
 
 ## 3. Device image
 
-One memory cannot feed `K` units at once, so each unit gets its own **bank**. The Driver builds the banks with this rule: colours ascending, within a colour indices ascending, the `t`-th p-bit goes to unit `t mod K`.
+One memory cannot feed `K` units at once, so each unit gets its own **bank**. The backend builds the banks with this rule: colours ascending, within a colour indices ascending, the `t`-th p-bit goes to unit `t mod K`.
 
 | Region | Per bank | Content |
 | ------ | -------- | ------- |
@@ -182,7 +182,7 @@ def run(dev):                                       # CTRL.START
 
 *Table 7. Memory regions. Only the listed bits are stored; the rest read as 0.*
 
-The engine never changes spins of p-bits `≥ N`; they keep what was last written to `STATE`, and the Driver writes 0 there.
+The engine never changes spins of p-bits `≥ N`; they keep what was last written to `STATE`, and the backend writes 0 there.
 
 A bad address drops the write, reads 0 and sets ERR; `W_ADDR` still increments. Memory is zero after power-up.
 

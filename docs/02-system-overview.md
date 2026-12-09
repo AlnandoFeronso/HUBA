@@ -9,7 +9,7 @@
 | Field  | Value               |
 | ------ | ------------------- |
 | Status | Draft               |
-| Date   | 2026-12-06          |
+| Date   | 2026-12-10          |
 | Author | Wiktor Ludwichowski |
 
 ## Purpose
@@ -18,64 +18,85 @@ Shows the whole system on one page, so each part can be placed before reading it
 
 ## The chain
 
+Figure 1 shows the path of one problem. The **backend** is a C program on the PC. It prepares the problem and speaks the bytes of [Hardware contract](03-hardware-contract.md) §8 to the FPGA. The **emulator** is a Python copy of the FPGA: for the same bytes in it must send the same bytes out.
+
 ```text
-problem (e.g. Max-Cut graph)
-   │  tools/maxcut           → J, h
+problem
    ▼
-ProblemPackage             → sparse graph, integer weights, colours
+C backend (huba-backend)
+   problem → J, h
+   → graph colouring
+   → problem package
+   → banks
+   → β tables
+   → device control
+   │  bytes of document 3 §8, serial port, USB-UART 3.3 V
    ▼
-Driver                     → "load, anneal, give result" as register reads and writes
-   ▼
-Transport                  → bytes
-   ├── SerialTransport ── USB-UART 3.3 V ──► FPGA (Verilog)
-   └── LoopbackTransport ──────────────────► emulator (Python)
+FPGA (DE10-Lite)          emulator (Python, tools/hw): same bytes in, same bytes out
 ```
 
 *Figure 1. From a problem to the device. The FPGA and the emulator must answer with exactly the same bytes.*
 
-| Part | Job | Status |
-| ---- | --- | ------ |
-| `tools/maxcut` | Turns a graph into weights `J` (and biases `h`) | done |
-| `ProblemPackage` | Stores the problem the way the hardware needs it: only existing edges, integers, colours | planned |
-| `Driver` | Knows which register to write for each step | planned |
-| `Transport` | Moves bytes. The only part that changes between board and emulator | planned |
-| FPGA | Runs the p-bits, tracks the energy, keeps the best state | planned |
-| emulator | A Python copy of the FPGA, exact to the bit | planned |
+Table 1 lists the parts.
 
-*Table 1. Parts of the chain. Status as of 2026-12-07.*
+| Part               | Code                   | Job                                                                                                                                                                       | Status      |
+| ------------------ | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| backend            | `backend/`             | C program `huba-backend`: turns a problem into `J`, `h`, colours it, builds the problem package, the banks and the `β` tables, and drives the device register by register | planned     |
+| contract constants | `tools/hw/contract.py` | Addresses, codes and limits of document 3, for the emulator                                                                                                               | done        |
+| arithmetic         | `tools/hw/arith.py`    | xorshift32, table, spin packing, for the emulator                                                                                                                         | done        |
+| frames             | `tools/hw/frames.py`   | Encode and decode the frames of document 3 §8, for the emulator                                                                                                           | in progress |
+| emulator           | `tools/hw/emulator.py` | A Python copy of the FPGA, exact to the bit                                                                                                                               | planned     |
+| FPGA               | `fpga/`                | Runs the p-bits, tracks the energy, keeps the best state                                                                                                                  | planned     |
 
-The FPGA understands only two commands: **read register** and **write register**. Everything else (load, start, result) is a sequence of those, built by the Driver. Document 3 lists the registers.
+*Table 1. Parts of the chain. Status as of 2026-12-10.*
+
+Python is only the emulator. The FPGA understands only two commands: **read register** and **write register**. Everything else (load, start, result) is a sequence of those, built by the backend. Document 3 lists the registers.
 
 ## One run
 
-1. `maxcut_to_ising(graph)` gives `J`.
-2. `ProblemPackage.from_dense(J)` gives the sparse graph and colours.
-3. `driver.load_problem(pkg)` writes the graph, the start state and its energy.
-4. `driver.set_seeds(...)` seeds the random generators.
-5. `driver.anneal(betas, sweeps)`: for each `β`, send a new table, start, wait until done.
-6. `driver.read_result()` reads the best energy and state.
+One run takes these steps in the backend.
+
+1. Read the problem and check it.
+2. Open the serial port.
+3. Read `ID`, `VERSION` and `CAPS0..2` (document 3 §6) to learn the device limits.
+4. Turn the problem (Ising, Max-Cut or vertex cover) into weights `J` and biases `h`.
+5. Colour the graph: no edge joins two p-bits of one colour.
+6. Build the problem package (document 3 §2) and check it against the limits.
+7. Split it into `K` banks (document 3 §3) and write them through `W_ADDR` / `W_DATA`; write the start state, `E_CUR` and `CLEAR_BEST`.
+8. Seed the random generators (`SEED_IDX`, `SEED`).
+9. For each `β`: build the table (document 3 §4), write `LUT_SHIFT`, the table and `SWEEPS`, write `START`, read `STATUS` until `DONE`.
+10. Read `BEST_E`, `BEST_STATE` and the counters, and decode the answer.
 
 ## Where the code lives
 
+Figure 2 shows the repository.
+
 ```text
+backend/         huba-backend, C11, built with CMake
+├── src/
+├── include/
+├── tests/
+└── third_party/ cJSON (JSON parser)
 tools/
-├── maxcut/      problem → J, h
-├── viz/         animation of p-bit frames
+├── hw/          the emulator: contract, arith, frames, emulator
+├── reference/   ideal float model; statistical yardstick only
 ├── demo/        first p-bit demo ("HELLO WORLD"), not exact
-├── reference/   ideal float model + Backend (JSON, CLI)
-└── hw/          everything that speaks the hardware contract
-                 done: contract, arith · planned: frames, package, transport, driver, emulator
-fpga/          (planned)
+├── maxcut/      Python: Max-Cut graph → J (not part of the chain)
+└── viz/         Python: animation of p-bit frames (not part of the chain)
+fpga/
 ├── rtl/         portable Verilog
 ├── sim/         cocotb tests
 └── boards/de10lite/   top level, pins, clock
-tests/           pytest
+tests/           Python tests (unittest)
+examples/        problem instances
 docs/            these documents
 ```
 
 *Figure 2. Repository layout.*
 
 ## Three simulators, three jobs
+
+Table 2 separates the three Python simulators. Only the emulator is part of the system.
 
 | Folder | What it is | Must match the FPGA |
 | ------ | ---------- | ------------------- |
@@ -85,20 +106,23 @@ docs/            these documents
 
 *Table 2. Simulators.*
 
-`tools/reference` is only a statistical yardstick and is not part of the final system. Users will call one function that runs a problem on the CPU, the emulator or the board (planned).
+The backend does not know `tools/reference`.
 
 ## Testing
 
+Table 3 lists the test levels.
+
 | Test | Compares | Must be |
 | ---- | -------- | ------- |
-| emulator vs. golden vectors | emulator vs. document 3 | identical |
+| emulator vs. golden vectors | emulator vs. document 3 §10 | identical |
+| backend vs. golden vectors (`backend/tests`) | backend frames, CRC, tables vs. document 3 §4 and §10 | identical |
 | RTL vs. emulator (cocotb) | Verilog vs. Python, same input bytes | identical |
 | emulator vs. reference | effect of integer rounding | same distribution |
-| board vs. emulator | real hardware | identical |
+| board vs. emulator | the same request bytes into the board and into the emulator | identical bytes out, except as document 3 §9 allows |
 
 *Table 3. Test levels.*
 
-This is why each side can be built alone: Python without a board (`LoopbackTransport`), Verilog without the Python Driver (compare with the emulator).
+This is why each part can be built alone: the backend against the golden vectors, the Verilog without the backend (compare with the emulator).
 
 ---
 

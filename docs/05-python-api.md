@@ -14,7 +14,7 @@
 
 ## Purpose
 
-In HUBA, Python is only the **emulator**: a copy of the FPGA, exact to the bit, used to test the RTL and the backend without a board. This document lists what each module of `tools/hw` provides. Behaviour is defined by [Hardware contract](03-hardware-contract.md). Each heading gives the module's status; planned modules describe the intended API.
+In HUBA, Python is only the **emulator**: a copy of the FPGA, exact to the bit, used to test the RTL without a board, and as the reference for the board. This document lists what each module of `tools/hw` provides. Behaviour is defined by [Hardware contract](03-hardware-contract.md). Each heading gives the module's status; planned modules describe the intended API.
 
 ## Modules
 
@@ -54,7 +54,7 @@ contract ─┬─► arith ──┐
 
 *Table 2. `arith.py`.*
 
-### `frames.py`: frames (in progress)
+### `frames.py`: frames (planned)
 
 | Function | Returns |
 | -------- | ------- |

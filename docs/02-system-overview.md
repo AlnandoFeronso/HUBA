@@ -44,7 +44,7 @@ Table 1 lists the parts.
 | backend            | `backend/`             | C program `huba-backend`: turns a problem into `J`, `h`, colours it, builds the problem package, the banks and the `β` tables, and drives the device register by register | planned     |
 | contract constants | `tools/hw/contract.py` | Addresses, codes and limits of document 3, for the emulator                                                                                                               | done        |
 | arithmetic         | `tools/hw/arith.py`    | xorshift32, table, spin packing, for the emulator                                                                                                                         | done        |
-| frames             | `tools/hw/frames.py`   | Encode and decode the frames of document 3 §8, for the emulator                                                                                                           | in progress |
+| frames             | `tools/hw/frames.py`   | Encode and decode the frames of document 3 §8, for the emulator                                                                                                           | planned     |
 | emulator           | `tools/hw/emulator.py` | A Python copy of the FPGA, exact to the bit                                                                                                                               | planned     |
 | FPGA               | `fpga/`                | Runs the p-bits, tracks the energy, keeps the best state                                                                                                                  | planned     |
 
@@ -112,13 +112,13 @@ The backend does not know `tools/reference`.
 
 Table 3 lists the test levels.
 
-| Test | Compares | Must be |
-| ---- | -------- | ------- |
-| emulator vs. golden vectors | emulator vs. document 3 §10 | identical |
-| backend vs. golden vectors (`backend/tests`) | backend frames, CRC, tables vs. document 3 §4 and §10 | identical |
-| RTL vs. emulator (cocotb) | Verilog vs. Python, same input bytes | identical |
-| emulator vs. reference | effect of integer rounding | same distribution |
-| board vs. emulator | the same request bytes into the board and into the emulator | identical bytes out, except as document 3 §9 allows |
+| Test                                         | Compares                                                    | Must be                                             |
+| -------------------------------------------- | ----------------------------------------------------------- | --------------------------------------------------- |
+| emulator vs. golden vectors                  | emulator vs. document 3 §10                                 | identical                                           |
+| backend vs. golden vectors (`backend/tests`) | backend frames, CRC, tables vs. document 3 §4 and §10       | identical                                           |
+| RTL vs. emulator (cocotb)                    | Verilog vs. Python, same input bytes                        | identical                                           |
+| emulator vs. reference                       | effect of integer rounding                                  | same distribution                                   |
+| board vs. emulator                           | the same request bytes into the board and into the emulator | identical bytes out, except as document 3 §9 allows |
 
 *Table 3. Test levels.*
 

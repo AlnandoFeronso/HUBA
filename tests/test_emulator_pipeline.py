@@ -5,7 +5,7 @@ import unittest
 
 import numpy as np
 
-from tools.emulator.main import Bit, save_frames, snapshot, sweep
+from tools.demo.main import Bit, save_frames, snapshot, sweep
 
 try:
     from tools.maxcut.maxcut import maxcut_to_ising

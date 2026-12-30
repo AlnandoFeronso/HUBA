@@ -58,7 +58,7 @@ Hot p-bits are almost fair coins and explore. Cold p-bits almost always follow `
 
 One number scores the whole state:
 
-$$ E = -\sum_{i<j} J_{ij}\, s_i s_j - \sum_i h_i\, s_i $$
+$$ E = -\sum_{i \lt j} J_{ij}\, s_i s_j - \sum_i h_i\, s_i $$
 
 Each connection adds `−|J_ij|` when it is satisfied (friends agree, enemies differ) and `+|J_ij|` when it is not. **Low energy means few unhappy connections.**
 

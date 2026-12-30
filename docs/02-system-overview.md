@@ -32,7 +32,7 @@ C backend (huba-backend)
    → device control
    │  bytes of document 3 §8, serial port, USB-UART 3.3 V
    ▼
-FPGA (DE10-Lite)          emulator (Python, tools/hw): same bytes in, same bytes out
+FPGA (proposed: DE10-Lite) emulator (Python, tools/hw): same bytes in, same bytes out
 ```
 
 *Figure 1. From a problem to the device. The FPGA and the emulator must answer with exactly the same bytes.*
@@ -43,7 +43,7 @@ Table 1 lists the parts.
 | ------------------ | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
 | backend            | `backend/`             | C program `huba-backend`: turns a problem into `J`, `h`, colours it, builds the problem package, the banks and the `β` tables, and drives the device register by register | planned     |
 | contract constants | `tools/hw/contract.py` | Addresses, codes and limits of document 3, for the emulator                                                                                                               | done        |
-| arithmetic         | `tools/hw/arith.py`    | xorshift32, table, spin packing, for the emulator                                                                                                                         | done        |
+| arithmetic         | `tools/hw/arithmetic.py` | xorshift32, table, spin packing, for the emulator                                                                                                                         | done        |
 | frames             | `tools/hw/frames.py`   | Encode and decode the frames of document 3 §8, for the emulator                                                                                                           | planned     |
 | emulator           | `tools/hw/emulator.py` | A Python copy of the FPGA, exact to the bit                                                                                                                               | planned     |
 | FPGA               | `fpga/`                | Runs the p-bits, tracks the energy, keeps the best state                                                                                                                  | planned     |
@@ -78,7 +78,7 @@ backend/         huba-backend, C11, built with CMake
 ├── tests/
 └── third_party/ cJSON (JSON parser)
 tools/
-├── hw/          the emulator: contract, arith, frames, emulator
+├── hw/          the emulator: contract, arithmetic, frames, emulator
 ├── reference/   ideal float model; statistical yardstick only
 ├── demo/        first p-bit demo ("HELLO WORLD"), not exact
 ├── maxcut/      Python: Max-Cut graph → J (not part of the chain)

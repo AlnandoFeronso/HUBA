@@ -21,8 +21,8 @@ In HUBA, Python is only the **emulator**: a copy of the FPGA, exact to the bit, 
 Figure 1 shows how the modules depend on each other.
 
 ```text
-contract ─┬─► arith ──┐
-          └─► frames ─┴─► emulator
+contract ─┬─► arithmetic ┐
+          └─► frames ────┴─► emulator
 ```
 
 *Figure 1. Dependencies. Write them in this order.*
@@ -39,7 +39,7 @@ contract ─┬─► arith ──┐
 
 *Table 1. `contract.py`.*
 
-### `arith.py`: shared arithmetic (done)
+### `arithmetic.py`: shared arithmetic (done)
 
 | Function | Returns |
 | -------- | ------- |
@@ -52,7 +52,7 @@ contract ─┬─► arith ──┐
 | `pack_spins(state)`, `unpack_spins(words, n)` | ±1 vector ↔ words |
 | `to_signed(v, bits)`, `to_unsigned(v, bits)` | sign conversion |
 
-*Table 2. `arith.py`.*
+*Table 2. `arithmetic.py`.*
 
 ### `frames.py`: frames (planned)
 

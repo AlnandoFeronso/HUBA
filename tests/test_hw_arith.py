@@ -1,6 +1,6 @@
 import unittest
 
-from tools.hw.arith import (
+from tools.hw.arithmetic import (
     lut_address,
     make_lut,
     pack_lut,

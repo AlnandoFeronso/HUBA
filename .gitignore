@@ -2,3 +2,6 @@ __pycache__/
 *.py[cod]
 .obsidian/
 venv/
+.idea
+*.npy
+result.json

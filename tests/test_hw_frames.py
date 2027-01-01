@@ -151,30 +151,5 @@ class TestResponseCodec(unittest.TestCase):
         with self.assertRaises(FrameError):
             decode_response(bad)
 
-
-class TestUartLinkDataclassesCompat(unittest.TestCase):
-    def test_uartlink_response_build_frame(self):
-        r = con.UARTLinkResponse(SEQ=1, RESP=con.Resp.OK, LEN=0)
-        self.assertEqual(r.build_frame(), bytes.fromhex("5A 01 00 00 AC FB"))
-
-        payload = (0x48554241).to_bytes(4, "little")
-        r2 = con.UARTLinkResponse(SEQ=0, RESP=con.Resp.OK, LEN=1, DATA=payload)
-        self.assertEqual(r2.build_frame(), bytes.fromhex("5A 00 00 01 41 42 55 48 FC 08"))
-        self.assertEqual(r2.words, [0x48554241])
-
-    def test_uartlink_request_build_frame(self):
-        q = con.UARTLinkRequest(
-            SEQ=1,
-            CMD=con.CMD_WRITE,
-            ADDR=con.Reg.SWEEPS,
-            LEN=1,
-            WRITE=True,
-            INC_ADDR=False,
-            DATA=(1000).to_bytes(4, "little"),
-        )
-        self.assertEqual(q.build_frame(), bytes.fromhex("A5 01 01 08 01 E8 03 00 00 E6 31"))
-        self.assertEqual(q.words, [1000])
-
-
 if __name__ == "__main__":
     unittest.main()

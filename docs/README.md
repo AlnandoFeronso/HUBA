@@ -9,7 +9,7 @@
 | Field  | Value               |
 | ------ | ------------------- |
 | Status | Draft               |
-| Date   | 2026-12-10          |
+| Date   | 2027-01-01          |
 | Author | Wiktor Ludwichowski |
 
 ## What HUBA is for
@@ -22,11 +22,13 @@ A C program on the PC, `huba-backend`, prepares the problem and drives the FPGA 
 
 ```bash
 python -m venv venv && . venv/bin/activate   # Python 3.10 or newer
-pip install numpy
+pip install numpy matplotlib
 python -m unittest discover -s tests          # run from the repository root
 ```
 
-This runs the Python tests, including the emulator's.
+This runs the tests of the Python tools, including the arithmetic that the emulator will use. The emulator itself is not finished and has no tests yet.
+
+Small problems with known answers are in [`examples/`](../examples/README.md).
 
 The backend (C11, CMake) and the FPGA side (Quartus Prime Lite, Terasic DE10-Lite board) are not built yet.
 

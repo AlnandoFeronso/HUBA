@@ -9,7 +9,7 @@
 | Field  | Value               |
 | ------ | ------------------- |
 | Status | Draft               |
-| Date   | 2026-12-10          |
+| Date   | 2027-01-01          |
 | Author | Wiktor Ludwichowski |
 
 ## Purpose
@@ -45,10 +45,10 @@ Table 1 lists the parts.
 | contract constants | `tools/hw/contract.py` | Addresses, codes and limits of document 3, for the emulator                                                                                                               | done        |
 | arithmetic         | `tools/hw/arithmetic.py` | xorshift32, table, spin packing, for the emulator                                                                                                                         | done        |
 | frames             | `tools/hw/frames.py`   | Encode and decode the frames of document 3 §8, for the emulator                                                                                                           | planned     |
-| emulator           | `tools/hw/emulator.py` | A Python copy of the FPGA, exact to the bit                                                                                                                               | planned     |
+| emulator           | `tools/hw/emulator.py` | A Python copy of the FPGA, exact to the bit                                                                                                                               | in progress |
 | FPGA               | `fpga/`                | Runs the p-bits, tracks the energy, keeps the best state                                                                                                                  | planned     |
 
-*Table 1. Parts of the chain. Status as of 2026-12-10.*
+*Table 1. Parts of the chain. Status as of 2027-01-01.*
 
 Python is only the emulator. The FPGA understands only two commands: **read register** and **write register**. Everything else (load, start, result) is a sequence of those, built by the backend. Document 3 lists the registers.
 
@@ -69,7 +69,7 @@ One run takes these steps in the backend.
 
 ## Where the code lives
 
-Figure 2 shows the repository.
+Figure 2 shows the repository. The folders `backend/` and `fpga/` do not exist yet.
 
 ```text
 backend/         huba-backend, C11, built with CMake

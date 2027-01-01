@@ -1,3 +1,7 @@
+"""Checks that tools/maxcut, tools/demo and tools/viz work together.
+
+It does not test the emulator in tools/hw.
+"""
 import os
 import random
 import tempfile
@@ -47,7 +51,7 @@ class TestJMatrixMatchesNeighbourGrid(unittest.TestCase):
 
 
 @unittest.skipIf(maxcut_to_ising is None, "needs tools/maxcut and tools/viz merged")
-class TestMaxcutToEmulatorToViz(unittest.TestCase):
+class TestMaxcutToDemoToViz(unittest.TestCase):
     # 4-cycle on a 2x2 grid: the best cut puts alternate nodes on one side (cut = 4)
     EDGES = [(0, 1), (1, 2), (2, 3), (3, 0)]
     ROWS, COLS = 2, 2

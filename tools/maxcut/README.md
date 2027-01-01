@@ -44,7 +44,7 @@ print(s0)
 
 ## References
 
-- [1] Same energy convention as `tools/emulator/main.py`
+- [1] Same energy convention as `tools/demo/main.py`
 
 ---
 

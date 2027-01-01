@@ -9,12 +9,12 @@
 | Field  | Value               |
 | ------ | ------------------- |
 | Status | Draft               |
-| Date   | 2026-12-10          |
+| Date   | 2027-01-01          |
 | Author | Wiktor Ludwichowski |
 
 ## Purpose
 
-In HUBA, Python is only the **emulator**: a copy of the FPGA, exact to the bit, used to test the RTL without a board, and as the reference for the board. This document lists what each module of `tools/hw` provides. Behaviour is defined by [Hardware contract](03-hardware-contract.md). Each heading gives the module's status; planned modules describe the intended API.
+In HUBA, Python is only the **emulator**: a copy of the FPGA, exact to the bit, used to test the RTL without a board, and as the reference for the board. This document lists what each module of `tools/hw` provides. Behaviour is defined by [Hardware contract](03-hardware-contract.md). Each heading gives the module's status. Modules that are not done describe the intended API.
 
 ## Modules
 
@@ -66,7 +66,7 @@ contract ─┬─► arithmetic ┐
 
 *Table 3. `frames.py`. The emulator uses the request side; tests use both.*
 
-### `emulator.py`: the FPGA in Python (planned)
+### `emulator.py`: the FPGA in Python (in progress)
 
 | Method | Behaviour |
 | ------ | --------- |

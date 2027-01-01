@@ -4,17 +4,17 @@
 
 # Matrix animation viewer
 
-> Plays the emulator's frame-by-frame output as a minimal matrix animation; for anyone running or adapting the emulator.
+> Plays the saved states of a p-bit network as a minimal matrix animation, for anyone who runs the demo or the reference model.
 
 | Field  | Value                         |
 |--------|-------------------------------|
 | Status | Draft                         |
-| Date   | 2026-11-22                    |
+| Date   | 2027-01-01                    |
 | Author | Emilia Łukasiuk               |
 
 ## Purpose
 
-This tool reads a .npy file written by the emulator and displays it as an animated matrix. The viewer only reads the file; it does not generate or modify the data.
+This tool reads a .npy file written by the demo (`tools/demo`) or the reference model (`tools/reference`) and displays it as an animated matrix. The viewer only reads the file; it does not generate or modify the data.
 
 ## Details
 
@@ -26,15 +26,21 @@ This tool reads a .npy file written by the emulator and displays it as an animat
 - Frame 0 is the starting state
 - A wrong shape or other values give an `error:` message and exit code 1
 
-### Writing the file from the emulator
+### Writing the file
 
-The emulator does not write this file yet and will be adapted on its own branch:
+The demo writes this file when it gets a path, and the [reference model](../reference/README.md) has an option for it.
+
+```bash
+python3 -m tools.demo.main run.npy
+```
+
+Any other program can write the file with NumPy.
 
 ```python
 import numpy as np
 
 frames = []  # one list of rows per step, each cell +1 or -1
-# after every step of the emulator:
+# after every step:
 frames.append([[bit.value for bit in row] for row in grid])
 # at the end of the run:
 np.save("run.npy", np.array(frames, dtype=np.int8))
@@ -67,11 +73,11 @@ Dark background with no axes, only the matrix and a small `frame / last` counter
 - Pillow to save a GIF
 - The ffmpeg program to save an MP4
 - Install with `python3 -m pip install numpy matplotlib pillow`
-- Tests: from `src/`, `python3 -m unittest discover -s tests`
+- Tests: from the repository root, `python3 -m unittest discover -s tests`
 
 ## References
 
-- [1] tools/emulator/main.py (the emulator whose output this plays)
+- [1] tools/demo/main.py (the demo whose output this plays)
 - [2] tools/viz/cli.py (the command line)
 
 ---
